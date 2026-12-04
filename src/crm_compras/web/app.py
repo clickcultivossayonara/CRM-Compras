@@ -14,7 +14,13 @@ from crm_compras.datos.sincronizacion import (
     RepositorioSincronizacionSQL,
 )
 from crm_compras.datos.usuarios import RepositorioUsuarios, RepositorioUsuariosSQL
-from crm_compras.web import rutas_admin, rutas_presupuesto, rutas_sesion, rutas_sync
+from crm_compras.web import (
+    rutas_admin,
+    rutas_presupuesto,
+    rutas_saldo,
+    rutas_sesion,
+    rutas_sync,
+)
 from crm_compras.web.configuracion import Configuracion
 from crm_compras.web.seguridad import SinSesion
 
@@ -51,6 +57,7 @@ def crear_app(
     app.include_router(rutas_sesion.router)
     app.include_router(rutas_admin.router)
     app.include_router(rutas_presupuesto.router)
+    app.include_router(rutas_saldo.router)
     app.include_router(rutas_sync.router)
 
     @app.get("/salud")

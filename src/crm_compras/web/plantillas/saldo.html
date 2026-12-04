@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Saldo · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a>{% for a in anios %} · <a href="/saldo?anio={{ a }}">{{ a }}</a>{% endfor %}</p>
+<h1>Saldo del presupuesto {{ anio }}</h1>
+{% if filas %}
+<p>Valores de la semana {{ semana }}. Abra una partida para ver todas las semanas.</p>
+<table>
+  <thead><tr><th>Partida</th><th>Saldo acumulado</th><th>Disponible</th></tr></thead>
+  <tbody>
+    {% for f in filas %}
+    <tr>
+      <td><a href="/saldo/{{ f.partida.id }}">{{ f.partida.rubro }} / {{ f.partida.area }}</a></td>
+      <td>{{ f.saldo | pesos }}</td>
+      <td>{{ f.disponible | pesos }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay partidas para mostrar en {{ anio }}.</p>
+{% endif %}
+{% endblock %}

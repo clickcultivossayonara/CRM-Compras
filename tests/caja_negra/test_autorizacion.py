@@ -11,6 +11,8 @@ import pytest
 from fastapi.routing import APIRoute
 from starlette.routing import Route
 
+from crm_compras.datos.conexion import BaseDatos
+from crm_compras.datos.modelos import AnioPresupuesto, JefePartida, Partida
 from crm_compras.dominio.pedido import Rol
 from crm_compras.web.app import crear_app
 from crm_compras.web.configuracion import Configuracion
@@ -45,6 +47,8 @@ ADMINISTRADOR = frozenset({Rol.ADMINISTRADOR})
 # Rutas con sesión y los roles que pueden usarlas.
 MATRIZ: dict[tuple[str, str], frozenset[Rol]] = {
     ("GET", "/"): TODOS,
+    ("GET", "/saldo"): TODOS,
+    ("GET", "/saldo/{partida_id}"): TODOS,
     ("GET", "/admin/usuarios"): ADMINISTRADOR,
     ("POST", "/admin/usuarios"): ADMINISTRADOR,
     ("GET", "/admin/usuarios/{usuario_id}"): ADMINISTRADOR,
@@ -99,9 +103,18 @@ def test_las_rutas_con_token_lo_exigen_aunque_haya_sesion(
     assert respuesta.status_code == 401
 
 
-def concreta(ruta: str, cuentas: dict[str, Cuenta]) -> str:
-    """Ruta con valores reales en sus parámetros: un usuario que existe y una unidad de la lista."""
-    return ruta.format(usuario_id=cuentas["jefe"][0].id, unidad="KL")
+@pytest.fixture
+def valores(bd: BaseDatos, cuentas_bd: dict[str, Cuenta]) -> dict[str, object]:
+    """Valores reales para los parámetros de las rutas; la partida es del jefe."""
+    jefe = cuentas_bd["jefe"][0].id
+    with bd.sesion() as sesion:
+        sesion.add(AnioPresupuesto(anio=2026, cargado_por=jefe, archivo="f.xlsx"))
+        partida = Partida(anio=2026, rubro="RUBRO", area="AREA")
+        sesion.add(partida)
+        sesion.flush()
+        sesion.add(JefePartida(usuario_id=jefe, partida_id=partida.id))
+        sesion.commit()
+        return {"usuario_id": jefe, "unidad": "KL", "partida_id": partida.id}
 
 
 CASOS_GET = [
@@ -123,13 +136,13 @@ CASOS_POST_PROHIBIDOS = [
 def test_cada_rol_en_cada_ruta(
     cliente_bd: httpx2.Client,
     entrar_bd: Entrar,
-    cuentas_bd: dict[str, Cuenta],
+    valores: dict[str, object],
     ruta: str,
     rol: Rol,
     permitido: bool,
 ) -> None:
     entrar_bd(cliente_bd, rol.value)
-    respuesta = cliente_bd.get(concreta(ruta, cuentas_bd), follow_redirects=False)
+    respuesta = cliente_bd.get(ruta.format(**valores), follow_redirects=False)
     assert respuesta.status_code == (200 if permitido else 403)
 
 
@@ -137,34 +150,34 @@ def test_cada_rol_en_cada_ruta(
 def test_un_rol_sin_permiso_no_cambia_nada_aunque_traiga_csrf(
     cliente_bd: httpx2.Client,
     entrar_bd: Entrar,
-    cuentas_bd: dict[str, Cuenta],
+    valores: dict[str, object],
     ruta: str,
     rol: Rol,
 ) -> None:
     entrar_bd(cliente_bd, rol.value)
     token = csrf_de(cliente_bd.get("/").text)
     respuesta = cliente_bd.post(
-        concreta(ruta, cuentas_bd), data={"csrf_token": token}, follow_redirects=False
+        ruta.format(**valores), data={"csrf_token": token}, follow_redirects=False
     )
     assert respuesta.status_code == 403
 
 
 @pytest.mark.parametrize("ruta", [ruta for metodo, ruta in MATRIZ if metodo == "GET"])
 def test_sin_sesion_cada_ruta_redirige_al_login(
-    cliente_bd: httpx2.Client, cuentas_bd: dict[str, Cuenta], ruta: str
+    cliente_bd: httpx2.Client, valores: dict[str, object], ruta: str
 ) -> None:
-    respuesta = cliente_bd.get(concreta(ruta, cuentas_bd), follow_redirects=False)
+    respuesta = cliente_bd.get(ruta.format(**valores), follow_redirects=False)
     assert respuesta.status_code == 303
     assert respuesta.headers["location"] == "/login"
 
 
 @pytest.mark.parametrize("ruta", [ruta for metodo, ruta in MATRIZ if metodo == "POST"])
 def test_sin_sesion_ningun_post_pasa(
-    cliente_bd: httpx2.Client, cuentas_bd: dict[str, Cuenta], ruta: str
+    cliente_bd: httpx2.Client, valores: dict[str, object], ruta: str
 ) -> None:
     token = csrf_de(cliente_bd.get("/login").text)
     respuesta = cliente_bd.post(
-        concreta(ruta, cuentas_bd), data={"csrf_token": token}, follow_redirects=False
+        ruta.format(**valores), data={"csrf_token": token}, follow_redirects=False
     )
     assert respuesta.status_code in (303, 422)
     if respuesta.status_code == 303:
