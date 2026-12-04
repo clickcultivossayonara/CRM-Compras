@@ -14,7 +14,7 @@ from crm_compras.datos.sincronizacion import (
     RepositorioSincronizacionSQL,
 )
 from crm_compras.datos.usuarios import RepositorioUsuarios, RepositorioUsuariosSQL
-from crm_compras.web import rutas_admin, rutas_sesion, rutas_sync
+from crm_compras.web import rutas_admin, rutas_presupuesto, rutas_sesion, rutas_sync
 from crm_compras.web.configuracion import Configuracion
 from crm_compras.web.seguridad import SinSesion
 
@@ -38,6 +38,7 @@ def crear_app(
     app.state.usuarios = usuarios or RepositorioUsuariosSQL(base)
     app.state.sincronizaciones = sincronizaciones or RepositorioSincronizacionSQL(base)
     app.state.token_sync = configuracion.token_sync
+    app.state.clave_secreta = configuracion.clave_secreta
     app.add_middleware(
         SessionMiddleware,
         secret_key=configuracion.clave_secreta,
@@ -49,6 +50,7 @@ def crear_app(
     app.add_exception_handler(SinSesion, _redirigir_al_login)
     app.include_router(rutas_sesion.router)
     app.include_router(rutas_admin.router)
+    app.include_router(rutas_presupuesto.router)
     app.include_router(rutas_sync.router)
 
     @app.get("/salud")

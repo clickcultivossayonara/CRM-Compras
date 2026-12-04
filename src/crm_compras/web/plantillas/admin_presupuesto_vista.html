@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Vista previa del presupuesto · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/admin/presupuesto">Subir otro archivo</a></p>
+<h1>Vista previa del presupuesto {{ carga.anio }}</h1>
+<p>{{ carga.archivo }}: {{ carga.partidas | length }} partidas.</p>
+{% include "_errores.html" %}
+{% if advertencias %}
+<h2>Advertencias</h2>
+<ul>{% for advertencia in advertencias %}<li>{{ advertencia }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Total por mes</h2>
+<table>
+  <thead><tr><th>Mes</th><th>Actual</th><th>Nuevo</th></tr></thead>
+  <tbody>
+    {% for mes, actual, nuevo in totales %}
+    <tr><td>{{ mes }}</td><td>{{ actual | pesos }}</td><td>{{ nuevo | pesos }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if firmada %}
+<form method="post" action="/admin/presupuesto/confirmar">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <input type="hidden" name="carga" value="{{ firmada }}">
+  <button type="submit">Confirmar y guardar</button>
+</form>
+{% else %}
+<p>Corrija los errores en el archivo y súbalo de nuevo.</p>
+{% endif %}
+
+<h2>Partidas</h2>
+<table>
+  <thead><tr><th>Rubro</th><th>Área</th><th>Total</th></tr></thead>
+  <tbody>
+    {% for p in carga.partidas %}
+    <tr><td>{{ p.rubro }}</td><td>{{ p.area }}</td><td>{{ p.valores.values() | sum | pesos }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

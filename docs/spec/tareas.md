@@ -42,7 +42,7 @@ Referencias: [requisitos.md](requisitos.md) · [diseno.md](diseno.md)
 - [x] **T3.3** Indicador de última sincronización con advertencia a las 24 horas. → R6.5
 
 ## Fase 4 — Funciones del MVP
-- [ ] **T4.1** Carga de presupuesto: subir el archivo, vista previa, confirmar y recargar sin perder consumo. R1: carga < 5 s. → R1.1–R1.10
+- [x] **T4.1** Carga de presupuesto: subir el archivo, vista previa, confirmar y recargar sin perder consumo. R1: carga < 5 s. → R1.1–R1.10
 - [ ] **T4.2** Consulta de saldo por partida y semana. → R2.1–R2.5
 - [ ] **T4.3** Lista de prohibidos del jefe. → R3.7
 - [ ] **T4.4** Pedido: búsqueda de artículos, líneas, sugerencia de partida, validación en vivo y envío. → R3.1–R3.10
