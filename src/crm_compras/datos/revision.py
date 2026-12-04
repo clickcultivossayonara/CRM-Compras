@@ -1,12 +1,18 @@
 """Revisión de pedidos por Gerencia y Compras (R4.1 a R4.5)."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from crm_compras.datos.modelos import Linea, Pedido, Usuario
-from crm_compras.datos.pedidos import PedidoNoEncontrado, cambiar_estado, lineas_guardadas
+from crm_compras.datos.pedidos import (
+    LineaGuardada,
+    PedidoNoEncontrado,
+    cambiar_estado,
+    lineas_guardadas,
+)
 from crm_compras.datos.saldos import saldos_de
 from crm_compras.datos.usuarios import UsuarioSesion
 from crm_compras.dominio import pedido as reglas
@@ -75,24 +81,25 @@ def excesos_de(sesion: Session, pedido_id: int) -> list[ExcesoDePartida]:
     return resultado
 
 
-def _exigir_catalogo_activo(sesion: Session, pedido_id: int) -> None:
-    """Softland pudo cambiar después del envío (R4.3)."""
+def problemas_de_catalogo(lineas: Sequence[LineaGuardada]) -> list[str]:
+    """Lo que Softland inactivó después del envío (R4.3)."""
     problemas = []
-    for guardada in lineas_guardadas(sesion, pedido_id):
-        if not guardada.articulo.activo:
-            problemas.append(f"El artículo {guardada.articulo.codigo} quedó inactivo en Softland.")
-        if not guardada.centro.activo:
-            problemas.append(
-                f"El centro de costo {guardada.centro.codigo} quedó inactivo en Softland."
-            )
-    if problemas:
-        raise ValueError("No se puede aprobar. " + " ".join(problemas))
+    for guardada in lineas:
+        for nombre, dato in (
+            ("artículo", guardada.articulo),
+            ("centro de costo", guardada.centro),
+        ):
+            if not dato.activo:
+                problemas.append(f"El {nombre} {dato.codigo} quedó inactivo en Softland.")
+    return problemas
 
 
 def aprobar(sesion: Session, revisor: UsuarioSesion, pedido_id: int, justificacion: str) -> None:
     pedido = obtener(sesion, pedido_id, bloquear=True)
     nuevo = reglas.aprobar(Estado(pedido.estado), revisor.rol, justificacion)
-    _exigir_catalogo_activo(sesion, pedido_id)
+    problemas = problemas_de_catalogo(lineas_guardadas(sesion, pedido_id))
+    if problemas:
+        raise ValueError("No se puede aprobar. " + " ".join(problemas))
     if revisor.rol is Rol.GERENTE:
         pedido.justificacion_gerencia = justificacion
     cambiar_estado(sesion, pedido, nuevo, revisor.id, "aprobar")

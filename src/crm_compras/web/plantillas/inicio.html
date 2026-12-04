@@ -6,7 +6,7 @@
 {% if sincronizacion.atrasada %}
 <p role="alert">Atención: los artículos, centros de costo o precios de Softland tienen más de 24 horas sin actualizarse. Pueden estar desactualizados.</p>
 {% endif %}
-<p><a href="/saldo">Saldo del presupuesto</a>{% if usuario.rol.value == "jefe" %} · <a href="/pedidos">Mis pedidos</a> · <a href="/prohibidos">Mis artículos prohibidos</a>{% elif usuario.rol.value in ("gerente", "comprador") %} · <a href="/bandeja">Pedidos por revisar</a>{% endif %}</p>
+<p><a href="/saldo">Saldo del presupuesto</a>{% if usuario.rol.value == "jefe" %} · <a href="/pedidos">Mis pedidos</a> · <a href="/prohibidos">Mis artículos prohibidos</a>{% elif usuario.rol.value in ("gerente", "comprador") %} · <a href="/bandeja">Pedidos por revisar</a>{% endif %}{% if usuario.rol.value == "comprador" %} · <a href="/cargador">Cargador para Softland</a>{% endif %}</p>
 {% if usuario.rol.value == "administrador" %}
 <nav>
   <a href="/admin/usuarios">Usuarios</a> · <a href="/admin/unidades">Unidades con decimales</a> · <a href="/admin/presupuesto">Presupuesto</a>

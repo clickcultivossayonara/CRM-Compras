@@ -52,7 +52,7 @@ pedido(id, jefe_id, estado, creado_en, enviado_en, justificacion_gerencia, motiv
 linea(id, pedido_id, articulo, centro_costo, partida_id, cantidad Numeric(12,2),
       fecha_requerida, comentario, precio_congelado int NULL, valor int NULL,
       bodega int NULL, lote_id NULL)
-lote(id, generado_por, generado_en)
+lote(id, generado_por, generado_en, archivo bytea)
 auditoria(id, usuario_id, fecha, entidad, entidad_id, accion, antes jsonb, despues jsonb)
 sincronizacion(id, tipo, recibido_en, registros)
 ```
@@ -127,8 +127,9 @@ Cualquier otra transición genera `TransicionInvalida`.
 
 ## 6. Cargador (R5)
 - `armar_cargador(lineas) -> dict[nombre_hoja, list[fila]]`, con las filas en el orden de la plantilla.
-- Al escribir el archivo: las columnas A y C son texto (`number_format = '@'`) y la F es fecha con formato `dd/mm/yyyy`.
-- Una prueba compara el archivo generado con la plantilla `Bodega 5.xlsx`, usando una versión ficticia en `tests/fixtures/`.
+- Al escribir el archivo se copian los formatos de la plantilla real: A y C guardan texto (solo la A lleva el formato `@`; la C es `General`) y la F es fecha con formato `dd/mm/yyyy`. Un comentario que empieza por `=` se guarda como texto, no como fórmula.
+- Una prueba compara el archivo generado con la plantilla `Bodega 5.xlsx`, usando una versión ficticia en `tests/fixtures/plantilla_cargador.xlsx` (C2).
+- Lotes (T4.6, `/cargador`, solo Compras): el archivo generado se guarda en el lote, así se descarga idéntico aunque después cambien las descripciones de Softland (R5.4). Los pedidos se bloquean al generar, para que dos personas no exporten lo mismo. No se exporta un pedido con un artículo o centro de costo inactivo.
 
 ## 7. Seguridad
 - Secretos por variables de entorno: `DATABASE_URL`, `SECRET_KEY`, `SYNC_TOKEN`, `SOFTLAND_SERVIDOR`, `SOFTLAND_BASE`, `SOFTLAND_USUARIO`, `SOFTLAND_CLAVE`.

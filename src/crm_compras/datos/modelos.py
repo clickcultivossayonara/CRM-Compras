@@ -16,6 +16,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     MetaData,
     Numeric,
     SmallInteger,
@@ -189,6 +190,8 @@ class Lote(Base):
     generado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # El .xlsx tal como se generó; no se lee al listar los lotes.
+    archivo: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
 
 
 class Linea(Base):
