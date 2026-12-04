@@ -3,8 +3,11 @@
 Los valores de una partida van en listas por semana del año: la posición i es la semana i + 1.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from datetime import date
 from itertools import accumulate
+
+from crm_compras.dominio.calendario import semana_de, semanas_del_mes
 
 SEMANAS_VALIDAS = (4, 5)
 
@@ -17,6 +20,23 @@ def repartir_mes(valor_mes: int, n_semanas: int) -> list[int]:
         raise ValueError(f"El valor del mes no puede ser negativo: {valor_mes}.")
     cuota, residuo = divmod(valor_mes, n_semanas)
     return [cuota] * (n_semanas - 1) + [cuota + residuo]
+
+
+def asignado_anual(anio: int, valores: Mapping[int, int]) -> list[int]:
+    """Valor asignado a cada semana del año a partir del valor de cada mes."""
+    return [
+        semana
+        for mes in range(1, 13)
+        for semana in repartir_mes(valores.get(mes, 0), len(semanas_del_mes(anio, mes)))
+    ]
+
+
+def posicion_de_hoy(anio: int, hoy: date) -> int:
+    """Posición de la semana de hoy; en otro año, la primera o la última semana de este."""
+    semana = semana_de(hoy)
+    if semana.anio == anio:
+        return semana.numero - 1
+    return 0 if semana.anio < anio else len(asignado_anual(anio, {})) - 1
 
 
 def saldos(asignado: Sequence[int], consumido: Sequence[int]) -> list[int]:
