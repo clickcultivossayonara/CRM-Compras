@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Mis pedidos · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a></p>
+<h1>Mis pedidos</h1>
+<form method="post" action="/pedidos">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <button type="submit">Nuevo pedido</button>
+</form>
+<ul>
+  {% for p in pedidos %}
+  <li><a href="/pedidos/{{ p.id }}">Pedido {{ p.id }}</a> · {{ p.estado | replace("_", " ") }}</li>
+  {% else %}
+  <li>Todavía no hay pedidos.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
