@@ -6,7 +6,7 @@ Referencias: [requisitos.md](requisitos.md) · [diseno.md](diseno.md)
 
 ## Fase 0 — Base del proyecto
 - [x] **T0.1** Crear el esqueleto: `pyproject.toml` con uv, ruff, mypy strict, pytest y pytest-cov, la estructura de [diseno.md §2](diseno.md#2-módulos), `.env.example` y `.gitignore`. → R6.1
-- [ ] **T0.2** Configuración por variables de entorno y PostgreSQL para desarrollo: el servicio de GitHub Actions para CI y, en local, opcional con `TEST_DATABASE_URL` (sin Docker Desktop, por su licencia). → R6.1
+- [x] **T0.2** Configuración por variables de entorno y PostgreSQL para desarrollo: el servicio de GitHub Actions para CI y, en local, opcional con `TEST_DATABASE_URL` (sin Docker Desktop, por su licencia). → R6.1
 - [x] **T0.3** Configurar SonarCloud y el comando de calidad. El Quality Gate pasa en `main`. → todos
 - [x] **T0.4** S2: auditoría de dependencias (`pip-audit`) en CI. → todos
 - [x] **T0.5** I1 (base): fixture de PostgreSQL en `tests/integracion` y servicio en CI. → R6.1
@@ -54,10 +54,11 @@ Referencias: [requisitos.md](requisitos.md) · [diseno.md](diseno.md)
 
 ## Fase 5 — Cierre del MVP
 - [x] **T5.1** Pruebas de humo de punta a punta: login, carga de presupuesto, pedido, aprobación y cargador. → todos
-- [ ] **T5.2** Quality Gate de SonarCloud en verde y cobertura ≥ 80 %. → todos
-- [ ] **T5.3** E1: flujo completo en el navegador con Playwright. → R1–R5
+- [x] **T5.2** Quality Gate de SonarCloud en verde y cobertura ≥ 80 %. → todos
+- [x] **T5.3** E1: flujo completo en el navegador con Playwright. → R1–R5
 - [ ] **T5.4** A1: accesibilidad con axe sobre las pantallas del MVP. → R1–R5
 - [ ] **T5.5** S3: OWASP ZAP baseline contra la app desplegada. → R6.1
+- [ ] **T5.6** Pantalla para que el Administrador consulte la auditoría (hoy solo se guarda). → R6.6
 
 ## Pendientes externos (no bloquean el desarrollo)
 - [x] **E1** Usuario de SQL Server: se usa el mismo de Almacen (sysadmin), por decisión del responsable; la solo lectura se garantiza en el código. → R6.2

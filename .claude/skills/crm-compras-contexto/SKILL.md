@@ -56,9 +56,11 @@ Las reglas del dominio y el stack están en `CLAUDE.md`, y la especificación en
 | T4.5 Bandejas de Gerencia y Compras | ✅ | PR #33 |
 | T4.6 Lote y descarga del cargador + C2 | ✅ | PR #34 |
 | T5.1 Humo de punta a punta (`tests/humo/test_flujo_completo.py`) | ✅ | PR #35 |
-| **Siguiente: T5.2 a T5.5** | ⏭️ **siguiente** | — |
+| T5.3 Flujo completo en el navegador (`tests/navegador/`, Playwright con Chrome; Edge tarda 15 a 30 s en cerrarse) | ✅ | PR #36 |
+| T5.2 Quality Gate de `main` en verde, cobertura del 100 % | ✅ | 04/12/2026 |
+| **Siguiente: T5.4** | ⏭️ **siguiente** | — |
 
-**Al retomar, comprobar que los PR #34 y #35 estén fusionados** (`gh pr list --state all --limit 4`).
+**Estado al 04/12/2026:** hasta el PR #35 todo está fusionado en `main`, con el workflow y el Quality Gate en verde. **Al retomar, comprobar que el PR #36 (T5.3 y esta skill) esté fusionado** y seguir con T5.4 cuando el responsable lo indique.
 
 **Complejidad (revisada el 27/11/2026 a pedido del responsable):** `radon` sobre 254 funciones dio promedio 2,3 (A) y una sola en C (`_leer_partidas`, 16), que se dividió en `_clasificar_filas` y la clase `_Armador`. Desde el PR #27, **ruff C901 rechaza funciones con complejidad mayor a 10**: si una función nueva se pasa, se divide (no se sube el límite ni se usa `noqa`). Informe: `uv run --with radon radon cc -s -a src sincronizador herramientas`.
 
@@ -68,14 +70,12 @@ Las reglas del dominio y el stack están en `CLAUDE.md`, y la especificación en
 - **X1 real (27/11/2026):** 4.238 artículos (7 descartados por código que no tiene 6 dígitos), 171 centros (1 descartado), 2.115 precios (5 descartados). Se sugirió al responsable revisar esos códigos en Softland.
 - **Frescura:** `dominio/sincronizacion.evaluar` (la más vieja de los 3 tipos; aviso si falta uno o > 24 h); `RepositorioSincronizacion` inyectado en `crear_app(sincronizaciones=...)`; en pruebas sin base, fixture `sincronizaciones` (doble en memoria).
 
-**Próxima sesión (fase 5, cierre del MVP):** T5.1 a T5.5 de `tareas.md`; después F1 (diagrama con Archify).
+**Próxima sesión:** T5.4, y luego el orden de la sección 10.
 
 **Cómo quedó la fase 4:**
 - `datos/pedidos.py` (jefe), `datos/revision.py` (Gerencia y Compras) y `datos/lotes.py` (cargador). Todo cambio de estado pasa por `pedidos.cambiar_estado`, que lo audita. El pedido se bloquea antes de cambiarlo.
 - `web/excel.escribir_cargador` copia los formatos de la plantilla real (`Descargas/Pedidos/Bodega 5.xlsx`). El archivo queda guardado en `lote.archivo`.
 - Datos ficticios para pedidos: `tests/datos_pedido.sembrar`.
-
-**Pendiente de la fase 4:** probar la carga de presupuesto con el Excel real (no se encontró `Presupuestos Compras.xlsx`), importar en Softland un cargador de prueba y decidir el diseño visual (las páginas no tienen estilos).
 
 **Cómo quedó la capa de datos y la web (fase 2):**
 - `datos/conexion.BaseDatos(url=None, conexion=None)`: reparte sesiones con `.sesion()`; el motor se crea al primer uso desde `DATABASE_URL`. Con `conexion`, los `commit` son puntos de guardado (lo usan las pruebas).
@@ -209,8 +209,17 @@ Verificación completa antes de cada commit: ruff (incluye complejidad máxima 1
 
 ## 10. Pendientes
 
-- **Fase 4** (T4.1 a T4.6) y luego la fase 5. Ver `docs/spec/tareas.md`.
+Lo que falta, en orden:
+1. **T5.4:** accesibilidad con axe, sobre la base de `tests/navegador/`.
+2. **T5.6:** pantalla de consulta de la auditoría (R6.6); se detectó al revisar los requisitos.
+3. **Diseño visual:** las páginas no tienen estilos; el responsable debe decidirlo antes de mostrarlas a los jefes.
+4. **Pruebas con datos reales:** cargar `Presupuestos Compras.xlsx` (no se encontró; preguntar dónde está) e importar en Softland un cargador pequeño.
+5. **Publicación en la nube:** el responsable debe elegir dónde. Después: base de datos, variables de entorno, primer administrador y sincronizador programado en un equipo de la red.
+6. **T5.5:** OWASP ZAP contra la app publicada.
+7. **F1:** diagrama con Archify (al final).
+
+Otros:
 - **Datos de Softland por revisar** (responsable): 7 artículos y 1 centro de costo con código mal formado no llegan a la app.
 - **E4:** versión de Softland y si permite importación automática (fuera del MVP).
 - **F1, trabajo futuro (al terminar las 5 fases, pedido por el responsable):** diagrama interactivo de la arquitectura con **Archify** (`https://github.com/tt-a1i/archify`, skill para agentes, Apache-2.0). Revisar su código y fijar la versión antes de instalarla; sin datos reales, IP ni credenciales en el diagrama. Ver `tareas.md` → "Trabajo futuro". No adelantarlo antes de cerrar la fase 5.
-- Las pruebas adicionales que esperan su tarea: I2 (T4.4), C2 (T4.6), R1 (T4.1 y T4.4), y E1, A1 y S3 (fase 5). Ya hechas: M1 (T1.10), I1 (T2.1), S1 (T2.3, crece con cada ruta), C1 y X1 (T3.2).
+- Pruebas adicionales sin hacer: A1 (T5.4) y S3 (T5.5).

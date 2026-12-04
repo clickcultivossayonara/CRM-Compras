@@ -4,6 +4,7 @@ import os
 import re
 import secrets
 from collections.abc import Callable, Iterator
+from importlib.util import find_spec
 from pathlib import Path
 
 import httpx2
@@ -32,10 +33,13 @@ _MARCAS = {
     "caja_negra": "caja_negra",
     "humo": "humo",
     "integracion": "integracion",
+    "navegador": "navegador",
     "herramientas": "unitaria",
     "sincronizador": "unitaria",
 }
 INACTIVO = "inactivo"
+# Playwright es opcional (`--group navegador`): sin él, esas pruebas ni se cargan.
+collect_ignore = [] if find_spec("playwright") else ["navegador"]
 _CSRF_EN_HTML = re.compile(r'name="csrf_token" value="([^"]+)"')
 
 Cuenta = tuple[UsuarioSesion, str]
