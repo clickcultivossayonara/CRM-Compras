@@ -20,3 +20,5 @@ def sesion_bd(request: Request) -> Iterator[Session]:
 SesionBD = Annotated[Session, Depends(sesion_bd)]
 Administrador = Annotated[UsuarioSesion, Depends(requiere_roles(Rol.ADMINISTRADOR))]
 Jefe = Annotated[UsuarioSesion, Depends(requiere_roles(Rol.JEFE))]
+Comprador = Annotated[UsuarioSesion, Depends(requiere_roles(Rol.COMPRADOR))]
+Revisor = Annotated[UsuarioSesion, Depends(requiere_roles(Rol.GERENTE, Rol.COMPRADOR))]

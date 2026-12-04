@@ -44,12 +44,18 @@ CON_TOKEN = {
 
 ADMINISTRADOR = frozenset({Rol.ADMINISTRADOR})
 JEFE = frozenset({Rol.JEFE})
+REVISORES = frozenset({Rol.GERENTE, Rol.COMPRADOR})
 
 # Rutas con sesión y los roles que pueden usarlas.
 MATRIZ: dict[tuple[str, str], frozenset[Rol]] = {
     ("GET", "/"): TODOS,
     ("GET", "/saldo"): TODOS,
     ("GET", "/saldo/{partida_id}"): TODOS,
+    ("GET", "/bandeja"): REVISORES,
+    ("GET", "/bandeja/{pedido_id}"): REVISORES,
+    ("POST", "/bandeja/{pedido_id}/aprobar"): REVISORES,
+    ("POST", "/bandeja/{pedido_id}/rechazar"): REVISORES,
+    ("POST", "/bandeja/{pedido_id}/anular"): frozenset({Rol.COMPRADOR}),
     ("GET", "/articulos"): JEFE,
     ("GET", "/pedidos"): JEFE,
     ("POST", "/pedidos"): JEFE,
@@ -123,7 +129,7 @@ def valores(bd: BaseDatos, cuentas_bd: dict[str, Cuenta]) -> dict[str, object]:
     with bd.sesion() as sesion:
         sesion.add(AnioPresupuesto(anio=2026, cargado_por=jefe, archivo="f.xlsx"))
         partida = Partida(anio=2026, rubro="RUBRO", area="AREA")
-        pedido = Pedido(jefe_id=jefe)
+        pedido = Pedido(jefe_id=jefe, estado="enviado")
         sesion.add_all([partida, pedido])
         sesion.flush()
         sesion.add(JefePartida(usuario_id=jefe, partida_id=partida.id))

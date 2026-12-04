@@ -19,6 +19,7 @@ from crm_compras.datos.sincronizacion import (
 from crm_compras.datos.usuarios import RepositorioUsuarios, RepositorioUsuariosSQL
 from crm_compras.web import (
     rutas_admin,
+    rutas_bandeja,
     rutas_pedidos,
     rutas_presupuesto,
     rutas_prohibidos,
@@ -63,6 +64,7 @@ def crear_app(
     app.include_router(rutas_sesion.router)
     app.include_router(rutas_admin.router)
     app.include_router(rutas_presupuesto.router)
+    app.include_router(rutas_bandeja.router)
     app.include_router(rutas_pedidos.router)
     app.include_router(rutas_prohibidos.router)
     app.include_router(rutas_saldo.router)

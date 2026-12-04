@@ -6,10 +6,20 @@ Los valores de una partida van en listas por semana del año: la posición i es 
 from collections.abc import Mapping, Sequence
 from datetime import date
 from itertools import accumulate
+from typing import NamedTuple
 
 from crm_compras.dominio.calendario import semana_de, semanas_del_mes
 
 SEMANAS_VALIDAS = (4, 5)
+
+
+class Exceso(NamedTuple):
+    """Lo que un pedido pide de más en una semana (posición i = semana i + 1)."""
+
+    posicion: int
+    pedido: int
+    disponible: int
+    exceso: int
 
 
 def repartir_mes(valor_mes: int, n_semanas: int) -> list[int]:
@@ -69,3 +79,17 @@ def cabe(
         consumo[semana] += valor
     primera = min(semana for semana, _ in lineas)
     return disponibles(asignado, consumo)[primera] >= 0
+
+
+def excesos(
+    asignado: Sequence[int], consumido: Sequence[int], lineas: Sequence[tuple[int, int]]
+) -> list[Exceso]:
+    """Semanas en que las líneas superan lo disponible; cada una descuenta de las siguientes."""
+    consumo = list(consumido)
+    resultado = []
+    for semana, valor in sorted(lineas):
+        disponible = max(0, disponibles(asignado, consumo)[semana])
+        if valor > disponible:
+            resultado.append(Exceso(semana, valor, disponible, valor - disponible))
+        consumo[semana] += valor
+    return resultado

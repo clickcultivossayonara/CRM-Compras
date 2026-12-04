@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ pedido.id }} · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/bandeja">Pedidos por revisar</a> · <a href="/saldo">Saldo</a></p>
+<h1>Pedido {{ pedido.id }}: {{ pedido.estado | replace("_", " ") }}</h1>
+{% if pedido.justificacion_gerencia %}<p>Justificación de Gerencia: {{ pedido.justificacion_gerencia }}</p>{% endif %}
+{% if pedido.motivo %}<p>Motivo: {{ pedido.motivo }}</p>{% endif %}
+{% include "_errores.html" %}
+
+{% if excesos %}
+<h2>Exceso sobre el presupuesto</h2>
+<table>
+  <thead><tr><th>Partida</th><th>Semana</th><th>Pide</th><th>Disponible</th><th>Exceso</th></tr></thead>
+  <tbody>
+    {% for e in excesos %}
+    <tr><td>{{ e.partida }}</td><td>{{ e.semana }}</td><td>{{ e.exceso.pedido | pesos }}</td><td>{{ e.exceso.disponible | pesos }}</td><td>{{ e.exceso.exceso | pesos }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Líneas</h2>
+<table>
+  <thead>
+    <tr><th>Artículo</th><th>Centro de costo</th><th>Partida</th><th>Cantidad</th><th>Fecha requerida</th><th>Valor</th><th>Comentario</th></tr>
+  </thead>
+  <tbody>
+    {% for g in lineas %}
+    <tr>
+      <td>{{ g.articulo.codigo }} · {{ g.articulo.descripcion }}{% if not g.articulo.activo %} (inactivo en Softland){% endif %}</td>
+      <td>{{ g.centro.codigo }} · {{ g.centro.descripcion }}</td>
+      <td>{{ g.partida.rubro }} / {{ g.partida.area }}</td>
+      <td>{{ g.linea.cantidad }} {{ g.articulo.unidad }}</td>
+      <td>{{ g.linea.fecha_requerida.strftime("%d/%m/%Y") }}</td>
+      <td>{{ (g.linea.valor or 0) | pesos }}</td>
+      <td>{{ g.linea.comentario }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>Total antes de IVA: {{ total | pesos }}</p>
+
+{% if revisable %}
+<h2>Aprobar</h2>
+<form method="post" action="/bandeja/{{ pedido.id }}/aprobar">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  {% if pedido.estado == "pendiente_gerencia" %}
+  <label for="justificacion">Justificación</label>
+  <input id="justificacion" name="justificacion" maxlength="500" required>
+  {% endif %}
+  <button type="submit">Aprobar pedido</button>
+</form>
+<h2>Rechazar</h2>
+<form method="post" action="/bandeja/{{ pedido.id }}/rechazar">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <label for="motivo">Motivo</label>
+  <input id="motivo" name="motivo" maxlength="500" required>
+  <button type="submit">Rechazar pedido</button>
+</form>
+{% elif anulable %}
+<h2>Anular</h2>
+<form method="post" action="/bandeja/{{ pedido.id }}/anular">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <label for="motivo">Motivo</label>
+  <input id="motivo" name="motivo" maxlength="500" required>
+  <button type="submit">Anular pedido</button>
+</form>
+{% endif %}
+{% endblock %}
