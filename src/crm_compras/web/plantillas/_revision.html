@@ -1,0 +1,17 @@
+<label for="partida_id">Partida</label>
+<select id="partida_id" name="partida_id">
+  <option value="">Elija una partida</option>
+  {% for p in partidas %}
+  <option value="{{ p.id }}"{% if p.id | string == formulario.partida_id %} selected{% endif %}>{{ p.anio }} · {{ p.rubro }} / {{ p.area }}</option>
+  {% endfor %}
+</select>
+{% if revision %}
+{% if revision.valor is not none %}<p>Valor de la línea: {{ revision.valor | pesos }} (antes de IVA).</p>{% endif %}
+{% if revision.bodega %}<p>Es un artículo prohibido: va a la bodega {{ revision.bodega }}.</p>{% endif %}
+{% for a in revision.advertencias %}<p>Advertencia: {{ a }}</p>{% endfor %}
+{% if revision.errores %}
+<ul>{% for e in revision.errores %}<li>{{ e }}</li>{% endfor %}</ul>
+{% else %}
+<p>La línea está lista para agregar.</p>
+{% endif %}
+{% endif %}

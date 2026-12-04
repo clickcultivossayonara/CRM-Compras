@@ -12,7 +12,7 @@ from fastapi.routing import APIRoute
 from starlette.routing import Route
 
 from crm_compras.datos.conexion import BaseDatos
-from crm_compras.datos.modelos import AnioPresupuesto, JefePartida, Partida
+from crm_compras.datos.modelos import AnioPresupuesto, JefePartida, Partida, Pedido
 from crm_compras.dominio.pedido import Rol
 from crm_compras.web.app import crear_app
 from crm_compras.web.configuracion import Configuracion
@@ -50,6 +50,15 @@ MATRIZ: dict[tuple[str, str], frozenset[Rol]] = {
     ("GET", "/"): TODOS,
     ("GET", "/saldo"): TODOS,
     ("GET", "/saldo/{partida_id}"): TODOS,
+    ("GET", "/articulos"): JEFE,
+    ("GET", "/pedidos"): JEFE,
+    ("POST", "/pedidos"): JEFE,
+    ("GET", "/pedidos/{pedido_id}"): JEFE,
+    ("POST", "/pedidos/{pedido_id}/revision"): JEFE,
+    ("POST", "/pedidos/{pedido_id}/lineas"): JEFE,
+    ("POST", "/pedidos/{pedido_id}/lineas/{linea_id}/quitar"): JEFE,
+    ("POST", "/pedidos/{pedido_id}/enviar"): JEFE,
+    ("POST", "/pedidos/{pedido_id}/anular"): JEFE,
     ("GET", "/prohibidos"): JEFE,
     ("POST", "/prohibidos"): JEFE,
     ("POST", "/prohibidos/{articulo}/quitar"): JEFE,
@@ -114,7 +123,8 @@ def valores(bd: BaseDatos, cuentas_bd: dict[str, Cuenta]) -> dict[str, object]:
     with bd.sesion() as sesion:
         sesion.add(AnioPresupuesto(anio=2026, cargado_por=jefe, archivo="f.xlsx"))
         partida = Partida(anio=2026, rubro="RUBRO", area="AREA")
-        sesion.add(partida)
+        pedido = Pedido(jefe_id=jefe)
+        sesion.add_all([partida, pedido])
         sesion.flush()
         sesion.add(JefePartida(usuario_id=jefe, partida_id=partida.id))
         sesion.commit()
@@ -123,6 +133,8 @@ def valores(bd: BaseDatos, cuentas_bd: dict[str, Cuenta]) -> dict[str, object]:
             "unidad": "KL",
             "partida_id": partida.id,
             "articulo": "020093",
+            "pedido_id": pedido.id,
+            "linea_id": 1,
         }
 
 

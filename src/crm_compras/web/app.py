@@ -4,8 +4,11 @@ Se arranca con ``uvicorn --factory crm_compras.web.app:crear_app``: la configura
 se leen de variables de entorno al crear la app, no al importar el módulo.
 """
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from crm_compras.datos.conexion import BaseDatos
@@ -16,6 +19,7 @@ from crm_compras.datos.sincronizacion import (
 from crm_compras.datos.usuarios import RepositorioUsuarios, RepositorioUsuariosSQL
 from crm_compras.web import (
     rutas_admin,
+    rutas_pedidos,
     rutas_presupuesto,
     rutas_prohibidos,
     rutas_saldo,
@@ -26,6 +30,7 @@ from crm_compras.web.configuracion import Configuracion
 from crm_compras.web.seguridad import SinSesion
 
 COOKIE_SESION = "crm_sesion"
+ESTATICOS = Path(__file__).parent / "estaticos"
 
 
 def _redirigir_al_login(_request: Request, _error: Exception) -> RedirectResponse:
@@ -58,9 +63,12 @@ def crear_app(
     app.include_router(rutas_sesion.router)
     app.include_router(rutas_admin.router)
     app.include_router(rutas_presupuesto.router)
+    app.include_router(rutas_pedidos.router)
     app.include_router(rutas_prohibidos.router)
     app.include_router(rutas_saldo.router)
     app.include_router(rutas_sync.router)
+
+    app.mount("/estaticos", StaticFiles(directory=ESTATICOS), name="estaticos")
 
     @app.get("/salud")
     def salud() -> dict[str, str]:
