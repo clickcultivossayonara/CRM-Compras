@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Presupuesto · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a></p>
+<h1>Cargar presupuesto</h1>
+{% include "_errores.html" %}
+<form method="post" action="/admin/presupuesto/vista-previa" enctype="multipart/form-data">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <label for="anio">Año</label>
+  <input id="anio" name="anio" type="number" min="2000" max="2100" value="{{ anio }}" required>
+  <label for="archivo">Archivo de Excel (.xlsx, máximo 5 MB)</label>
+  <input id="archivo" name="archivo" type="file" accept=".xlsx" required>
+  <button type="submit">Ver vista previa</button>
+</form>
+{% endblock %}

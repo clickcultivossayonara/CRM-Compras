@@ -153,7 +153,7 @@ Abreviaturas: **PE** = partición de equivalencia · **VL** = valor límite · *
 - [x] La app arranca como proceso y `/salud` responde.
 - [x] `/openapi.json` carga.
 - [x] Inicio de sesión (T2.3), con PostgreSQL.
-- [ ] Vista previa de la carga de presupuesto (T4.1).
+- [x] Vista previa de la carga de presupuesto (T4.1), con PostgreSQL.
 - [ ] Crear y enviar un pedido (T4.4).
 - [ ] Aprobar un pedido (T4.5).
 - [ ] Descargar el cargador (T4.6).

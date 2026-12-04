@@ -6,53 +6,22 @@ Todas las rutas son solo del Administrador y exigen CSRF en los POST.
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy.orm import Session
 
 from crm_compras.datos import administracion as admin
 from crm_compras.datos.modelos import Usuario
-from crm_compras.datos.usuarios import UsuarioSesion
-from crm_compras.dominio.pedido import Rol
 from crm_compras.dominio.usuarios import LARGO_MAXIMO_CLAVE, errores_clave
-from crm_compras.web.dependencias import SesionBD
-from crm_compras.web.rutas_sesion import plantillas
+from crm_compras.web.dependencias import Administrador, SesionBD
+from crm_compras.web.paginas import pagina, volver
 from crm_compras.web.seguridad import (
-    CAMPO_CSRF,
     cifrar_clave,
-    requiere_roles,
-    token_csrf,
     verificar_csrf,
 )
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(verificar_csrf)])
 
-Administrador = Annotated[UsuarioSesion, Depends(requiere_roles(Rol.ADMINISTRADOR))]
 Texto = Annotated[str, Form(max_length=LARGO_MAXIMO_CLAVE)]
-
-
-def _pagina(
-    request: Request,
-    plantilla: str,
-    contexto: dict[str, object],
-    errores: list[str] | None = None,
-) -> Response:
-    codigo = status.HTTP_422_UNPROCESSABLE_CONTENT if errores else status.HTTP_200_OK
-    return plantillas.TemplateResponse(
-        request,
-        plantilla,
-        {
-            **contexto,
-            "errores": errores or [],
-            "campo_csrf": CAMPO_CSRF,
-            "csrf": token_csrf(request),
-            "roles": [r.value for r in Rol],
-        },
-        status_code=codigo,
-    )
-
-
-def _volver(ruta: str) -> RedirectResponse:
-    return RedirectResponse(ruta, status.HTTP_303_SEE_OTHER)
 
 
 def _usuario_o_404(sesion: Session, usuario_id: int) -> Usuario:
@@ -67,7 +36,7 @@ def _pagina_usuario(
 ) -> Response:
     usuario = _usuario_o_404(sesion, usuario_id)
     partidas, centros = admin.asignaciones(sesion, usuario_id)
-    return _pagina(
+    return pagina(
         request,
         "admin_usuario.html",
         {
@@ -83,7 +52,7 @@ def _pagina_usuario(
 
 @router.get("/usuarios", response_class=HTMLResponse)
 def usuarios(request: Request, _admin: Administrador, sesion: SesionBD) -> Response:
-    return _pagina(request, "admin_usuarios.html", {"usuarios": admin.listar_usuarios(sesion)})
+    return pagina(request, "admin_usuarios.html", {"usuarios": admin.listar_usuarios(sesion)})
 
 
 @router.post("/usuarios", response_class=HTMLResponse)
@@ -106,11 +75,11 @@ def crear_usuario(
             errores = error.problemas
     if errores:
         sesion.rollback()
-        return _pagina(
+        return pagina(
             request, "admin_usuarios.html", {"usuarios": admin.listar_usuarios(sesion)}, errores
         )
     sesion.commit()
-    return _volver(f"/admin/usuarios/{nuevo.id}")
+    return volver(f"/admin/usuarios/{nuevo.id}")
 
 
 @router.get("/usuarios/{usuario_id}", response_class=HTMLResponse)
@@ -135,7 +104,7 @@ def actualizar_usuario(
         sesion.rollback()
         return _pagina_usuario(request, sesion, usuario_id, error.problemas)
     sesion.commit()
-    return _volver(f"/admin/usuarios/{usuario_id}")
+    return volver(f"/admin/usuarios/{usuario_id}")
 
 
 @router.post("/usuarios/{usuario_id}/clave", response_class=HTMLResponse)
@@ -147,7 +116,7 @@ def cambiar_clave(
         return _pagina_usuario(request, sesion, usuario_id, errores)
     admin.cambiar_clave(sesion, editor.id, usuario_id, cifrar_clave(clave))
     sesion.commit()
-    return _volver(f"/admin/usuarios/{usuario_id}")
+    return volver(f"/admin/usuarios/{usuario_id}")
 
 
 @router.post("/usuarios/{usuario_id}/asignaciones", response_class=HTMLResponse)
@@ -166,12 +135,12 @@ def asignar(
         sesion.rollback()
         return _pagina_usuario(request, sesion, usuario_id, error.problemas)
     sesion.commit()
-    return _volver(f"/admin/usuarios/{usuario_id}")
+    return volver(f"/admin/usuarios/{usuario_id}")
 
 
 @router.get("/unidades", response_class=HTMLResponse)
 def unidades(request: Request, _admin: Administrador, sesion: SesionBD) -> Response:
-    return _pagina(request, "admin_unidades.html", {"unidades": admin.listar_unidades(sesion)})
+    return pagina(request, "admin_unidades.html", {"unidades": admin.listar_unidades(sesion)})
 
 
 @router.post("/unidades", response_class=HTMLResponse)
@@ -182,14 +151,14 @@ def agregar_unidad(
         admin.agregar_unidad(sesion, editor.id, unidad)
     except admin.AdministracionError as error:
         sesion.rollback()
-        return _pagina(
+        return pagina(
             request,
             "admin_unidades.html",
             {"unidades": admin.listar_unidades(sesion)},
             error.problemas,
         )
     sesion.commit()
-    return _volver("/admin/unidades")
+    return volver("/admin/unidades")
 
 
 @router.post("/unidades/{unidad}/quitar")
@@ -199,4 +168,4 @@ def quitar_unidad(unidad: str, editor: Administrador, sesion: SesionBD) -> Respo
     except admin.NoEncontrado as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     sesion.commit()
-    return _volver("/admin/unidades")
+    return volver("/admin/unidades")

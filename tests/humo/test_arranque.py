@@ -20,6 +20,7 @@ from alembic import command
 from crm_compras.web.seguridad import cifrar_clave
 from tests.base_pruebas import SEGUNDOS_CONEXION, configuracion_alembic
 from tests.fabricas import clave_aleatoria
+from tests.presupuesto_ficticio import hoja_ficticia, libro
 
 USUARIO_HUMO = "humo.administrador"
 
@@ -102,7 +103,9 @@ def test_la_documentacion_de_la_api_carga(servidor: str) -> None:
     assert httpx2.get(f"{servidor}/openapi.json", timeout=5).status_code == 200
 
 
-def test_inicio_de_sesion(servidor: str, clave_humo: str | None) -> None:
+def test_inicio_de_sesion_y_vista_previa_del_presupuesto(
+    servidor: str, clave_humo: str | None
+) -> None:
     if clave_humo is None:
         pytest.skip("TEST_DATABASE_URL no está definida")
     with httpx2.Client(base_url=servidor, timeout=10, follow_redirects=True) as cliente:
@@ -115,3 +118,13 @@ def test_inicio_de_sesion(servidor: str, clave_humo: str | None) -> None:
         )
         assert respuesta.status_code == 200
         assert "Administrador de humo (administrador)" in respuesta.text
+
+        token = re.search(r'name="csrf_token" value="([^"]+)"', respuesta.text)
+        assert token
+        vista = cliente.post(
+            "/admin/presupuesto/vista-previa",
+            data={"csrf_token": token.group(1), "anio": "2025"},
+            files={"archivo": ("presupuesto.xlsx", libro(hoja_ficticia()))},
+        )
+        assert vista.status_code == 200
+        assert "Vista previa del presupuesto 2025" in vista.text
