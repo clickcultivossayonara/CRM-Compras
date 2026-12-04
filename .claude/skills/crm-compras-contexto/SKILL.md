@@ -54,10 +54,11 @@ Las reglas del dominio y el stack están en `CLAUDE.md`, y la especificación en
 | T4.3 Artículos prohibidos | ✅ | PR #31 |
 | T4.4 Crear, validar y enviar pedidos + I2 | ✅ | PR #32 |
 | T4.5 Bandejas de Gerencia y Compras | ✅ | PR #33 |
-| T4.6 Lote y descarga del cargador + C2 | ✅ | rama `feat/lote-cargador` |
-| **Fase 4 (funciones del MVP) completa. Siguiente: fase 5, T5.1** | ⏭️ **siguiente** | — |
+| T4.6 Lote y descarga del cargador + C2 | ✅ | PR #34 |
+| T5.1 Humo de punta a punta (`tests/humo/test_flujo_completo.py`) | ✅ | PR #35 |
+| **Siguiente: T5.2 a T5.5** | ⏭️ **siguiente** | — |
 
-**Al retomar, comprobar que los PR de T4.5 y T4.6 estén fusionados** (`gh pr list --state all --limit 4`).
+**Al retomar, comprobar que los PR #34 y #35 estén fusionados** (`gh pr list --state all --limit 4`).
 
 **Complejidad (revisada el 27/11/2026 a pedido del responsable):** `radon` sobre 254 funciones dio promedio 2,3 (A) y una sola en C (`_leer_partidas`, 16), que se dividió en `_clasificar_filas` y la clase `_Armador`. Desde el PR #27, **ruff C901 rechaza funciones con complejidad mayor a 10**: si una función nueva se pasa, se divide (no se sube el límite ni se usa `noqa`). Informe: `uv run --with radon radon cc -s -a src sincronizador herramientas`.
 

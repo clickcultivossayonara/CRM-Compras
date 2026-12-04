@@ -53,7 +53,7 @@ Referencias: [requisitos.md](requisitos.md) · [diseno.md](diseno.md)
   - [x] **T4.6c** C2: regresión celda a celda contra la plantilla ficticia (golden file). → R5.2, R5.3
 
 ## Fase 5 — Cierre del MVP
-- [ ] **T5.1** Pruebas de humo de punta a punta: login, carga de presupuesto, pedido, aprobación y cargador. → todos
+- [x] **T5.1** Pruebas de humo de punta a punta: login, carga de presupuesto, pedido, aprobación y cargador. → todos
 - [ ] **T5.2** Quality Gate de SonarCloud en verde y cobertura ≥ 80 %. → todos
 - [ ] **T5.3** E1: flujo completo en el navegador con Playwright. → R1–R5
 - [ ] **T5.4** A1: accesibilidad con axe sobre las pantallas del MVP. → R1–R5
