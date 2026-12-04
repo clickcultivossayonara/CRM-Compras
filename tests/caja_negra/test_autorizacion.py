@@ -43,12 +43,16 @@ CON_TOKEN = {
 }
 
 ADMINISTRADOR = frozenset({Rol.ADMINISTRADOR})
+JEFE = frozenset({Rol.JEFE})
 
 # Rutas con sesión y los roles que pueden usarlas.
 MATRIZ: dict[tuple[str, str], frozenset[Rol]] = {
     ("GET", "/"): TODOS,
     ("GET", "/saldo"): TODOS,
     ("GET", "/saldo/{partida_id}"): TODOS,
+    ("GET", "/prohibidos"): JEFE,
+    ("POST", "/prohibidos"): JEFE,
+    ("POST", "/prohibidos/{articulo}/quitar"): JEFE,
     ("GET", "/admin/usuarios"): ADMINISTRADOR,
     ("POST", "/admin/usuarios"): ADMINISTRADOR,
     ("GET", "/admin/usuarios/{usuario_id}"): ADMINISTRADOR,
@@ -114,7 +118,12 @@ def valores(bd: BaseDatos, cuentas_bd: dict[str, Cuenta]) -> dict[str, object]:
         sesion.flush()
         sesion.add(JefePartida(usuario_id=jefe, partida_id=partida.id))
         sesion.commit()
-        return {"usuario_id": jefe, "unidad": "KL", "partida_id": partida.id}
+        return {
+            "usuario_id": jefe,
+            "unidad": "KL",
+            "partida_id": partida.id,
+            "articulo": "020093",
+        }
 
 
 CASOS_GET = [

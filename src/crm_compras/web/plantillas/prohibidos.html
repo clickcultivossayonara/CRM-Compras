@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Artículos prohibidos · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a></p>
+<h1>Mis artículos prohibidos</h1>
+<p>Las líneas con estos artículos van siempre a la bodega 5.</p>
+{% include "_errores.html" %}
+<ul>
+  {% for a in articulos %}
+  <li>
+    {{ a.codigo }} · {{ a.descripcion }}{% if not a.activo %} (inactivo en Softland){% endif %}
+    <form method="post" action="/prohibidos/{{ a.codigo }}/quitar">
+      <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+      <button type="submit" aria-label="Quitar {{ a.codigo }}">Quitar</button>
+    </form>
+  </li>
+  {% else %}
+  <li>Todavía no hay artículos en la lista.</li>
+  {% endfor %}
+</ul>
+<form method="post" action="/prohibidos">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  <label for="articulo">Código del artículo (6 dígitos)</label>
+  <input id="articulo" name="articulo" inputmode="numeric" maxlength="6" required>
+  <button type="submit">Agregar</button>
+</form>
+{% endblock %}
