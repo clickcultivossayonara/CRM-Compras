@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Cargador para Softland · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a> · <a href="/bandeja">Pedidos por revisar</a></p>
+<h1>Cargador para Softland</h1>
+{% include "_errores.html" %}
+
+<h2>Pedidos aprobados</h2>
+{% if pedidos %}
+<form method="post" action="/cargador">
+  <input type="hidden" name="{{ campo_csrf }}" value="{{ csrf }}">
+  {% for pedido, jefe, lineas in pedidos %}
+  <h3><label><input type="checkbox" name="pedidos" value="{{ pedido.id }}"{% if pedido.id in marcados %} checked{% endif %}> Pedido {{ pedido.id }} · {{ jefe }}</label></h3>
+  <table>
+    <thead><tr><th>Línea</th><th>Artículo</th><th>Centro de costo</th><th>Cantidad</th><th>Fecha requerida</th><th>Bodega</th></tr></thead>
+    <tbody>
+      {% for g in lineas %}
+      <tr>
+        <td>{{ g.linea.id }}</td>
+        <td>{{ g.articulo.codigo }} · {{ g.articulo.descripcion }}</td>
+        <td>{{ g.centro.codigo }} · {{ g.centro.descripcion }}</td>
+        <td>{{ g.linea.cantidad }} {{ g.articulo.unidad }}</td>
+        <td>{{ g.linea.fecha_requerida.strftime("%d/%m/%Y") }}</td>
+        <td>
+          {% if g.linea.bodega == bodega_prohibidos %}5 · Prohibidos{% else %}
+          <select name="bodegas" aria-label="Bodega de la línea {{ g.linea.id }}">
+            <option value="">Elegir…</option>
+            {% for numero, nombre in bodegas.items() %}
+            <option value="{{ g.linea.id }}:{{ numero }}"{% if elegidas.get(g.linea.id) == numero %} selected{% endif %}>{{ numero }} · {{ nombre }}</option>
+            {% endfor %}
+          </select>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  <button type="submit">Generar cargador</button>
+</form>
+{% else %}
+<p>No hay pedidos aprobados por exportar.</p>
+{% endif %}
+
+<h2>Lotes generados</h2>
+<ul>
+  {% for numero, fecha in lotes %}
+  <li><a href="/cargador/{{ numero }}">Descargar el lote {{ numero }}</a> · {{ fecha.strftime("%d/%m/%Y %H:%M") }}</li>
+  {% else %}
+  <li>Todavía no hay lotes.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

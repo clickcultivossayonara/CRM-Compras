@@ -49,9 +49,15 @@ Las reglas del dominio y el stack están en `CLAUDE.md`, y la especificación en
 | T3.3 Indicador de la última sincronización (aviso a las 24 h) | ✅ | PR #25 |
 | Skill: cierre de la fase 3 | ✅ | PR #26 |
 | Refactor de complejidad (`_leer_partidas` 16 → ≤ 10) + regla C901 (máximo 10) | ✅ | PR #27 |
-| **Fase 3 (sincronización) completa. Siguiente: fase 4, T4.1** (el responsable la deja para la próxima sesión) | ⏭️ **siguiente** | — |
+| T4.1 Carga del presupuesto | ✅ | PR #29 |
+| T4.2 Saldo por partida y semana | ✅ | PR #30 |
+| T4.3 Artículos prohibidos | ✅ | PR #31 |
+| T4.4 Crear, validar y enviar pedidos + I2 | ✅ | PR #32 |
+| T4.5 Bandejas de Gerencia y Compras | ✅ | PR #33 |
+| T4.6 Lote y descarga del cargador + C2 | ✅ | rama `feat/lote-cargador` |
+| **Fase 4 (funciones del MVP) completa. Siguiente: fase 5, T5.1** | ⏭️ **siguiente** | — |
 
-Hasta el PR #26 todo está fusionado en `main` con el workflow y el Quality Gate en verde (489 pruebas en CI con PostgreSQL 16, cobertura del 100 %; mutación del dominio 97,4 %). **Al retomar, comprobar que el PR #27 (refactor) y el de esta actualización de la skill estén fusionados** (`gh pr list --state all --limit 3`).
+**Al retomar, comprobar que los PR de T4.5 y T4.6 estén fusionados** (`gh pr list --state all --limit 4`).
 
 **Complejidad (revisada el 27/11/2026 a pedido del responsable):** `radon` sobre 254 funciones dio promedio 2,3 (A) y una sola en C (`_leer_partidas`, 16), que se dividió en `_clasificar_filas` y la clase `_Armador`. Desde el PR #27, **ruff C901 rechaza funciones con complejidad mayor a 10**: si una función nueva se pasa, se divide (no se sube el límite ni se usa `noqa`). Informe: `uv run --with radon radon cc -s -a src sincronizador herramientas`.
 
@@ -61,14 +67,14 @@ Hasta el PR #26 todo está fusionado en `main` con el workflow y el Quality Gate
 - **X1 real (27/11/2026):** 4.238 artículos (7 descartados por código que no tiene 6 dígitos), 171 centros (1 descartado), 2.115 precios (5 descartados). Se sugirió al responsable revisar esos códigos en Softland.
 - **Frescura:** `dominio/sincronizacion.evaluar` (la más vieja de los 3 tipos; aviso si falta uno o > 24 h); `RepositorioSincronizacion` inyectado en `crear_app(sincronizaciones=...)`; en pruebas sin base, fixture `sincronizaciones` (doble en memoria).
 
-**Próxima sesión (fase 4, funciones del MVP)**, en orden de `tareas.md`:
-1. **T4.1** carga del presupuesto: subir el `.xlsx` (openpyxl con fórmulas → `lector_presupuesto.leer_presupuesto`), vista previa, confirmar y recargar sin perder consumo; R1: carga < 5 s.
-2. **T4.2** saldo por partida y semana (`presupuesto.saldos`, `disponibles`).
-3. **T4.3** prohibidos del jefe.
-4. **T4.4** pedido (búsqueda, líneas, sugerencia de partida, validación en vivo con HTMX, envío) + I2 (bloqueo de fila, sin sobregiro) + R1 (búsqueda < 300 ms con 20.000 artículos).
-5. **T4.5** bandejas de Gerente y Comprador.
-6. **T4.6** lote y descarga del cargador `.xlsx` + C2 (golden file).
-Toda ruta nueva va en la matriz S1.
+**Próxima sesión (fase 5, cierre del MVP):** T5.1 a T5.5 de `tareas.md`; después F1 (diagrama con Archify).
+
+**Cómo quedó la fase 4:**
+- `datos/pedidos.py` (jefe), `datos/revision.py` (Gerencia y Compras) y `datos/lotes.py` (cargador). Todo cambio de estado pasa por `pedidos.cambiar_estado`, que lo audita. El pedido se bloquea antes de cambiarlo.
+- `web/excel.escribir_cargador` copia los formatos de la plantilla real (`Descargas/Pedidos/Bodega 5.xlsx`). El archivo queda guardado en `lote.archivo`.
+- Datos ficticios para pedidos: `tests/datos_pedido.sembrar`.
+
+**Pendiente de la fase 4:** probar la carga de presupuesto con el Excel real (no se encontró `Presupuestos Compras.xlsx`), importar en Softland un cargador de prueba y decidir el diseño visual (las páginas no tienen estilos).
 
 **Cómo quedó la capa de datos y la web (fase 2):**
 - `datos/conexion.BaseDatos(url=None, conexion=None)`: reparte sesiones con `.sesion()`; el motor se crea al primer uso desde `DATABASE_URL`. Con `conexion`, los `commit` son puntos de guardado (lo usan las pruebas).
