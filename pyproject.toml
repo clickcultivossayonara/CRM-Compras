@@ -39,6 +39,9 @@ softland = [
 mutacion = [
     "mutmut>=3.8",
 ]
+navegador = [
+    "playwright>=1.50",
+]
 
 [tool.uv]
 # pyodbc se instala siempre para el tipado; solo se importa al conectar a Softland.
@@ -53,12 +56,13 @@ packages = ["src/crm_compras", "herramientas/mcp_softland", "sincronizador"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers -m 'not propiedad and not softland'"
+addopts = "--strict-markers -m 'not propiedad and not softland and not navegador'"
 markers = [
     "unitaria: lógica del dominio, sin I/O",
     "caja_negra: comportamiento por entradas y salidas de la API",
     "humo: arranque y flujos críticos, rápido",
     "integracion: con base de datos real",
+    "navegador: flujo completo en un navegador real (E1)",
     "propiedad: pruebas de propiedad (opcionales)",
     "softland: consultas reales contra Softland de solo lectura (X1, manual)",
     "concurrencia: envíos simultáneos contra la misma partida (I2)",

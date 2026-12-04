@@ -11,6 +11,7 @@ Deriva de [requisitos.md](../spec/requisitos.md) y [diseno.md](../spec/diseno.md
 | Suite completa + cobertura | `uv run pytest --cov --cov-report=xml --junitxml=reports/pytest.xml` | < 3 min |
 | Solo unitarias / caja negra | `uv run pytest -m unitaria` · `uv run pytest -m caja_negra` | — |
 | Caja negra contra un servidor real | `CRM_URL_BASE=https://… uv run pytest tests/caja_negra` | — |
+| Navegador (E1) | `uv run --group navegador pytest -m navegador` (con `TEST_DATABASE_URL` y Chrome instalado) | < 30 s |
 | Propiedad (opcional) | `uv sync --group propiedad` y luego `uv run pytest -m propiedad` | — |
 | Mutación (M1, Linux o WSL) | `wsl -d Ubuntu -- bash herramientas/mutacion.sh` (umbral: 80 % de mutantes eliminados) | < 1 min |
 | Linter y formato | `uv run ruff check . && uv run ruff format --check .` (incluye complejidad ciclomática máxima de 10 por función, regla C901) | — |
@@ -39,6 +40,7 @@ Deriva de [requisitos.md](../spec/requisitos.md) y [diseno.md](../spec/diseno.md
 | Caja negra | `tests/caja_negra/` | La API por HTTP: estado, cuerpo y archivo descargado | Solo el fixture `cliente`; nunca importa módulos internos |
 | Humo | `tests/humo/` | Que la app arranca como proceso real y que los flujos críticos responden | < 1 min |
 | Integración | `tests/integracion/` | Repositorios y migraciones contra PostgreSQL | Se salta sin `TEST_DATABASE_URL`; en CI siempre corre |
+| Navegador | `tests/navegador/` | El flujo completo en Chrome, con la validación en vivo y la descarga | No corre por defecto; en CI siempre corre |
 | Propiedad | `tests/unitarias/` con `@pytest.mark.propiedad` | Invariantes P1 a P6 del diseño | Opcionales |
 
 Los datos de prueba siempre son ficticios, creados con fábricas en `tests/fabricas.py`, y nunca se conectan a Softland.
