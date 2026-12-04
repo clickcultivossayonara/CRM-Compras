@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Pedidos por revisar · CRM Compras{% endblock %}
+{% block contenido %}
+<p><a href="/">Inicio</a></p>
+<h1>Pedidos por revisar</h1>
+<ul>
+  {% for pedido, jefe in pedidos %}
+  <li><a href="/bandeja/{{ pedido.id }}">Pedido {{ pedido.id }}</a> · {{ jefe }} · {{ pedido.estado | replace("_", " ") }}</li>
+  {% else %}
+  <li>No hay pedidos por revisar.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

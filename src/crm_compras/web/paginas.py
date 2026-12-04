@@ -13,6 +13,11 @@ def pesos(valor: int) -> str:
     return f"$ {valor:,}".replace(",", ".")
 
 
+def limpio(texto: str) -> str:
+    """PostgreSQL no admite el carácter nulo en un texto."""
+    return texto.replace("\x00", "").strip()
+
+
 plantillas.env.filters["pesos"] = pesos
 
 

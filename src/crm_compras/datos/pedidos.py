@@ -282,7 +282,7 @@ def enviar(sesion: Session, jefe_id: int, pedido_id: int, hoy: date) -> Estado:
         linea.valor = validada.valor
         linea.bodega = validada.bodega
     pedido.enviado_en = datetime.now(UTC)
-    _cambiar_estado(sesion, pedido, nuevo, jefe_id, "enviar")
+    cambiar_estado(sesion, pedido, nuevo, jefe_id, "enviar")
     return nuevo
 
 
@@ -291,14 +291,17 @@ def anular(sesion: Session, jefe_id: int, pedido_id: int, motivo: str) -> None:
     pedido = obtener(sesion, jefe_id, pedido_id, bloquear=True)
     nuevo = reglas.anular(Estado(pedido.estado), motivo)
     pedido.motivo = motivo.strip()
-    _cambiar_estado(sesion, pedido, nuevo, jefe_id, "anular")
+    cambiar_estado(sesion, pedido, nuevo, jefe_id, "anular")
 
 
-def _cambiar_estado(
+def cambiar_estado(
     sesion: Session, pedido: Pedido, nuevo: Estado, usuario_id: int, accion: str
 ) -> None:
     antes = {"estado": pedido.estado}
     pedido.estado = nuevo.value
+    despues = {"estado": nuevo.value, "motivo": pedido.motivo}
+    if pedido.justificacion_gerencia:
+        despues["justificacion"] = pedido.justificacion_gerencia
     registrar(
         sesion,
         usuario_id=usuario_id,
@@ -306,5 +309,5 @@ def _cambiar_estado(
         entidad_id=pedido.id,
         accion=accion,
         antes=antes,
-        despues={"estado": nuevo.value, "motivo": pedido.motivo},
+        despues=despues,
     )

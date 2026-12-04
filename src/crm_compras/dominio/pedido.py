@@ -226,6 +226,11 @@ def compromete_presupuesto(estado: Estado) -> bool:
     return estado in ESTADOS_QUE_COMPROMETEN
 
 
+def puede_revisar(estado: Estado, rol: Rol) -> bool:
+    """Si a ese rol le corresponde aprobar o rechazar un pedido en ese estado."""
+    return _REVISOR.get(estado) is rol
+
+
 def verificar_editable(estado: Estado) -> None:
     if estado is not Estado.BORRADOR:
         raise TransicionInvalida(f"Un pedido en {estado} no se puede editar.")

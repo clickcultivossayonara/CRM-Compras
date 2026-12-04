@@ -33,8 +33,10 @@ def partidas_visibles(sesion: Session, usuario: UsuarioSesion) -> list[Partida]:
     return list(sesion.scalars(consulta))
 
 
-def saldos_de(sesion: Session, anio: int, partidas: Collection[int]) -> dict[int, SaldoPartida]:
-    """Asignado y consumido por semana de cada partida del año."""
+def saldos_de(
+    sesion: Session, anio: int, partidas: Collection[int], *, sin_pedido: int = 0
+) -> dict[int, SaldoPartida]:
+    """Asignado y consumido por semana de cada partida; ``sin_pedido`` no cuenta como consumo."""
     valores: dict[int, dict[int, int]] = {partida: {} for partida in partidas}
     asignaciones = sesion.scalars(
         select(AsignacionMensual).where(AsignacionMensual.partida_id.in_(partidas))
@@ -49,6 +51,7 @@ def saldos_de(sesion: Session, anio: int, partidas: Collection[int]) -> dict[int
         .join(Pedido, Pedido.id == Linea.pedido_id)
         .where(
             Linea.partida_id.in_(partidas),
+            Pedido.id != sin_pedido,
             Pedido.estado.in_([e.value for e in ESTADOS_QUE_COMPROMETEN]),
         )
         .group_by(Linea.partida_id, Linea.fecha_requerida)

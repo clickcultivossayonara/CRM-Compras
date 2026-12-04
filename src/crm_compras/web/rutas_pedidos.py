@@ -22,7 +22,7 @@ from crm_compras.dominio.pedido import (
     TransicionInvalida,
 )
 from crm_compras.web.dependencias import Jefe, SesionBD
-from crm_compras.web.paginas import pagina, volver
+from crm_compras.web.paginas import limpio, pagina, volver
 from crm_compras.web.rutas_sesion import ZONA
 from crm_compras.web.seguridad import verificar_csrf
 
@@ -51,11 +51,6 @@ def _hoy() -> date:
     return datetime.now(ZONA).date()
 
 
-def _limpio(texto: str) -> str:
-    """PostgreSQL no admite el carácter nulo en un texto."""
-    return texto.replace("\x00", "").strip()
-
-
 def _leer(formulario: FormularioLinea) -> tuple[LineaPedido, list[str]]:
     """Línea del dominio y los errores de lo que no se pudo leer."""
     errores = []
@@ -67,12 +62,12 @@ def _leer(formulario: FormularioLinea) -> tuple[LineaPedido, list[str]]:
     partida = formulario.partida_id
     cantidad = formulario.cantidad.strip()
     linea = LineaPedido(
-        articulo=_limpio(formulario.articulo),
-        centro_costo=_limpio(formulario.centro_costo),
+        articulo=limpio(formulario.articulo),
+        centro_costo=limpio(formulario.centro_costo),
         partida_id=int(partida) if re.fullmatch("[0-9]{1,9}", partida) else None,
         cantidad=Decimal(cantidad if _CANTIDAD.fullmatch(cantidad) else "NaN"),
         fecha_requerida=fecha,
-        comentario=_limpio(formulario.comentario)[:500],
+        comentario=limpio(formulario.comentario)[:500],
     )
     return linea, errores
 
@@ -138,7 +133,7 @@ def articulos(
     articulo: Annotated[str, Query(max_length=100)] = "",
 ) -> Response:
     """Opciones para el buscador: artículos activos por código o descripción."""
-    texto = _limpio(articulo)
+    texto = limpio(articulo)
     encontrados = (
         pedidos.buscar_articulos(sesion, texto) if len(texto) >= LARGO_MINIMO_BUSQUEDA else []
     )
@@ -231,7 +226,7 @@ def anular(
 ) -> Response:
     _pedido_o_404(sesion, jefe, pedido_id)
     try:
-        pedidos.anular(sesion, jefe.id, pedido_id, _limpio(motivo))
+        pedidos.anular(sesion, jefe.id, pedido_id, limpio(motivo))
     except (TransicionInvalida, ValueError) as error:
         sesion.rollback()
         return _detalle(request, sesion, jefe, pedido_id, [str(error)])
