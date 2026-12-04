@@ -154,9 +154,9 @@ Abreviaturas: **PE** = partición de equivalencia · **VL** = valor límite · *
 - [x] `/openapi.json` carga.
 - [x] Inicio de sesión (T2.3), con PostgreSQL.
 - [x] Vista previa de la carga de presupuesto (T4.1), con PostgreSQL.
-- [ ] Crear y enviar un pedido (T4.4).
-- [ ] Aprobar un pedido (T4.5).
-- [ ] Descargar el cargador (T4.6).
+- [x] Crear y enviar un pedido (T4.4), con PostgreSQL.
+- [x] Aprobar un pedido (T4.5), con PostgreSQL.
+- [x] Descargar el cargador (T4.6), con PostgreSQL.
 
 ## 4. SonarCloud / SonarQube
 
